@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     # Model
     provider: str = "ollama"         # ollama | openai (any OpenAI-compatible API) | anthropic
-    model: str = "hf.co/HauhauCS/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive:IQ3_M"
+    model: str = "dolphin3:8b"
     ollama_host: str = "http://localhost:11434"
     api_base: str = ""               # openai/anthropic endpoint; "" = the provider's official API
     api_key: str = ""                # prefer JANUS_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY
@@ -59,6 +59,14 @@ class Settings(BaseSettings):
     lora_alpha: int = 32
     lora_dropout: float = 0.05
     llama_cpp_dir: str = ""                        # path to llama.cpp (for GGUF convert); "" = autodetect
+
+    # --- Self-improvement loop tuning ---
+    improve_max_rounds: int = 100                 # hard cap for infinite/continuous mode
+    improve_round_sleep: int = 10                 # cooldown seconds between improvement rounds
+    improve_consecutive_stagnation: int = 3       # exit after N rounds with zero improvements
+    improve_round_budget_tokens: int = 1_000_000  # token budget for one improvement round
+    improve_round_budget_seconds: int = 600       # wall-clock budget for one improvement round
+    improve_train_interval: int = 5               # run training every N rounds (0 = every round)
 
     # --- Derived paths (not read from config) ---
     @property

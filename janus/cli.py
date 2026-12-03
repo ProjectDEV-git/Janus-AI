@@ -167,13 +167,20 @@ def bench(trust: bool = typer.Option(False, "--trust/--no-trust",
 @app.command()
 def improve(
     rounds: int = typer.Option(1, help="How many improvement rounds to attempt."),
+    infinite: bool = typer.Option(False, "--continue", "-c",
+        help="Run continuously until stopped (Ctrl-C, .janus_stop, or budget)."),
     trust: bool = typer.Option(False, "--trust", help="Auto-approve risky self-edits."),
-    train: bool = typer.Option(False, "--train", help="Also run a self-training cycle at the end."),
+    train: bool = typer.Option(False, "--train", help="Also run a self-training cycle at intervals."),
     adopt: bool = typer.Option(False, "--adopt", help="Adopt a winning trained model automatically."),
 ):
-    """Run the self-improvement cycle (prompts/tools/code), optionally self-training too."""
+    """Run the self-improvement cycle (prompts/tools/code), optionally self-training too.
+    
+    With --continue/-c, the loop runs continuously until stopped by:
+    Ctrl-C, a .janus_stop file, stagnation, or budget limits.
+    """
     from janus.selfimprove import run_improve
-    run_improve(rounds=rounds, trust=trust, train=train, adopt=adopt, console=console)
+    run_improve(rounds=rounds, trust=trust, train=train, adopt=adopt,
+                infinite=infinite, console=console)
 
 
 @app.command()
