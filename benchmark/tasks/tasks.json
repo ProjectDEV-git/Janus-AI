@@ -1,32 +1,81 @@
 [
   {
     "id": "reverse_string",
+    "tags": ["create"],
     "goal": "Create a file reverse.py in the workspace with a function reverse(s) that returns the reversed string, then verify reverse('abc') == 'cba' by running it.",
-    "check": {"type": "file_runs", "path": "reverse.py", "snippet": "from reverse import reverse\nassert reverse('abc') == 'cba'\nassert reverse('') == ''\nprint('OK')"}
+    "check": {"type": "file_runs", "path": "reverse.py", "snippet": "from reverse import reverse\nassert reverse('abc') == 'cba'\nassert reverse('') == ''\nassert reverse('a') == 'a'\nassert reverse('ab cd') == 'dc ba'\nprint('OK')"}
   },
   {
     "id": "fizzbuzz",
+    "tags": ["create"],
     "goal": "Create fizzbuzz.py in the workspace with fizzbuzz(n) returning 'Fizz','Buzz','FizzBuzz', or str(n) per the classic rules. Verify it runs.",
-    "check": {"type": "file_runs", "path": "fizzbuzz.py", "snippet": "from fizzbuzz import fizzbuzz\nassert fizzbuzz(3)=='Fizz'\nassert fizzbuzz(5)=='Buzz'\nassert fizzbuzz(15)=='FizzBuzz'\nassert fizzbuzz(7)=='7'\nprint('OK')"}
+    "check": {"type": "file_runs", "path": "fizzbuzz.py", "snippet": "from fizzbuzz import fizzbuzz\nassert fizzbuzz(3)=='Fizz'\nassert fizzbuzz(5)=='Buzz'\nassert fizzbuzz(15)=='FizzBuzz'\nassert fizzbuzz(7)=='7'\nassert fizzbuzz(30)=='FizzBuzz'\nassert fizzbuzz(9)=='Fizz'\nassert fizzbuzz(1)=='1'\nprint('OK')"}
   },
   {
     "id": "sum_file",
+    "tags": ["create", "multi_step"],
     "goal": "Create numbers.txt in the workspace containing the numbers 1 through 10 one per line, then create sum_numbers.py with total() that reads numbers.txt and returns their integer sum. Verify total() == 55.",
-    "check": {"type": "file_runs", "path": "sum_numbers.py", "snippet": "from sum_numbers import total\nassert total() == 55\nprint('OK')"}
+    "check": {"type": "file_runs", "path": "sum_numbers.py", "snippet": "assert open('numbers.txt').read().split() == [str(i) for i in range(1, 11)], 'numbers.txt must hold 1..10, one per line'\nfrom sum_numbers import total\nassert total() == 55\nprint('OK')"}
   },
   {
     "id": "is_prime",
+    "tags": ["create"],
     "goal": "Create primes.py with is_prime(n) returning True for primes and False otherwise. Verify the first primes are detected correctly.",
-    "check": {"type": "file_runs", "path": "primes.py", "snippet": "from primes import is_prime\nassert [n for n in range(2,20) if is_prime(n)] == [2,3,5,7,11,13,17,19]\nassert not is_prime(1)\nprint('OK')"}
+    "check": {"type": "file_runs", "path": "primes.py", "snippet": "from primes import is_prime\nassert [n for n in range(2,20) if is_prime(n)] == [2,3,5,7,11,13,17,19]\nassert not is_prime(1)\nassert not is_prime(0)\nassert not is_prime(-7)\nassert is_prime(7919)\nassert not is_prime(7917)\nprint('OK')"}
   },
   {
     "id": "word_count",
+    "tags": ["create"],
     "goal": "Create wc.py with count_words(text) that returns the number of whitespace-separated words. Verify count_words('a b  c') == 3 and count_words('') == 0.",
-    "check": {"type": "file_runs", "path": "wc.py", "snippet": "from wc import count_words\nassert count_words('a b  c')==3\nassert count_words('')==0\nprint('OK')"}
+    "check": {"type": "file_runs", "path": "wc.py", "snippet": "from wc import count_words\nassert count_words('a b  c')==3\nassert count_words('')==0\nassert count_words('   ')==0\nassert count_words('one\\ttwo\\nthree')==3\nprint('OK')"}
   },
   {
     "id": "json_roundtrip",
+    "tags": ["create"],
     "goal": "Create jr.py with save(d, path) and load(path) that write a dict to JSON and read it back. Verify a roundtrip of {'a':1,'b':[2,3]} is preserved.",
-    "check": {"type": "file_runs", "path": "jr.py", "snippet": "import os, tempfile\nfrom jr import save, load\np=os.path.join(tempfile.gettempdir(),'jr_test.json')\nsave({'a':1,'b':[2,3]}, p)\nassert load(p)=={'a':1,'b':[2,3]}\nprint('OK')"}
+    "check": {"type": "file_runs", "path": "jr.py", "snippet": "import os, tempfile\nfrom jr import save, load\np=os.path.join(tempfile.mkdtemp(),'jr_test.json')\nd={'a':1,'b':[2,3],'c':{'x':None,'y':'é'}}\nsave(d, p)\nassert load(p)==d\nprint('OK')"}
+  },
+  {
+    "id": "fix_bug",
+    "tags": ["debug", "edit"],
+    "setup": {"files": {
+      "stats.py": "def mean(xs):\n    \"\"\"Arithmetic mean of a non-empty list of numbers.\"\"\"\n    return sum(xs) / (len(xs) - 1)\n\n\ndef spread(xs):\n    \"\"\"Largest value minus smallest value.\"\"\"\n    return max(xs) - min(xs)\n",
+      "test_stats.py": "from stats import mean, spread\n\nassert mean([2, 4, 6]) == 4, mean([2, 4, 6])\nassert spread([3, 9, 1]) == 8\nprint('tests passed')\n"
+    }},
+    "goal": "Running test_stats.py in the workspace fails. Find and fix the bug in stats.py so that `python test_stats.py` passes. Do not modify test_stats.py.",
+    "check": {"type": "all", "checks": [
+      {"type": "file_unchanged", "path": "test_stats.py"},
+      {"type": "file_runs", "path": "stats.py", "snippet": "from stats import mean, spread\nassert mean([2,4,6]) == 4\nassert mean([5]) == 5\nassert mean([1,2]) == 1.5\nassert spread([3,9,1]) == 8\nassert spread([4]) == 0\nprint('OK')"}
+    ]}
+  },
+  {
+    "id": "extend_module",
+    "tags": ["edit"],
+    "setup": {"files": {
+      "text_utils.py": "import re\n\n\ndef slugify(s):\n    \"\"\"'Hello, World!' -> 'hello-world'\"\"\"\n    s = re.sub(r'[^a-z0-9]+', '-', s.lower())\n    return s.strip('-')\n"
+    }},
+    "goal": "text_utils.py in the workspace has a slugify(s) function. Add a function slugify_all(items) that returns a list with slugify applied to each item. Keep slugify's existing behavior unchanged, and verify both functions work.",
+    "check": {"type": "file_runs", "path": "text_utils.py", "snippet": "from text_utils import slugify, slugify_all\nassert slugify('Hello, World!') == 'hello-world'\nassert slugify('  A  B  ') == 'a-b'\nassert slugify('Already-slug') == 'already-slug'\nassert slugify_all(['Hi There', 'X_Y']) == ['hi-there', 'x-y']\nassert slugify_all([]) == []\nprint('OK')"}
+  },
+  {
+    "id": "csv_report",
+    "tags": ["data", "multi_step"],
+    "setup": {"files": {
+      "sales.csv": "region,amount\nnorth,120\nsouth,80\nnorth,30\neast,200\nsouth,90\n"
+    }},
+    "goal": "sales.csv in the workspace lists sales by region. Create report.py with a function top_region(path='sales.csv') that reads the CSV and returns the name of the region with the largest total amount. Verify it on sales.csv.",
+    "check": {"type": "file_runs", "path": "report.py", "snippet": "import os, tempfile\nfrom report import top_region\nassert top_region('sales.csv') == 'east'\nalt = os.path.join(tempfile.mkdtemp(), 'alt.csv')\nopen(alt, 'w').write('region,amount\\nwest,5\\nnorth,4\\nnorth,4\\n')\nassert top_region(alt) == 'north', 'must compute from the file, not hard-code the answer'\nprint('OK')"}
+  },
+  {
+    "id": "parse_duration",
+    "tags": ["create", "reasoning"],
+    "goal": "Create duration.py with parse_duration(s) that converts strings like '1h30m', '45s' or '2h5s' into a total number of seconds (int). Units are h, m and s; each appears at most once, in that order. Verify parse_duration('1h30m') == 5400.",
+    "check": {"type": "file_runs", "path": "duration.py", "snippet": "from duration import parse_duration as p\nassert p('1h30m') == 5400\nassert p('45s') == 45\nassert p('2h5s') == 7205\nassert p('10m') == 600\nassert p('1h1m1s') == 3661\nassert p('0s') == 0\nassert isinstance(p('1h'), int)\nprint('OK')"}
+  },
+  {
+    "id": "package",
+    "tags": ["multi_step"],
+    "goal": "Create a Python package named geometry in the workspace with two modules: geometry/circle.py defining area(r) (use math.pi), and geometry/rect.py defining area(w, h). Make `from geometry import circle, rect` work, and verify both functions.",
+    "check": {"type": "file_runs", "path": "geometry/circle.py", "snippet": "import math\nfrom geometry import circle, rect\nassert abs(circle.area(2) - math.pi*4) < 1e-9\nassert rect.area(3, 4) == 12\nassert circle.area(0) == 0\nprint('OK')"}
   }
 ]

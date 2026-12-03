@@ -8,7 +8,7 @@
 # For openai/anthropic, put the key in JANUS_API_KEY (or OPENAI_API_KEY /
 # ANTHROPIC_API_KEY), not in this file. Examples are in the README.
 provider = "ollama"
-model = "hf.co/HauhauCS/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive:IQ3_M"
+model = "dolphin3:8b"
 ollama_host = "http://localhost:11434"
 # Endpoint for openai/anthropic; "" = the provider's official API.
 api_base = ""
@@ -62,3 +62,17 @@ lora_r = 16
 lora_alpha = 32
 lora_dropout = 0.05
 llama_cpp_dir = ""              # path to a built llama.cpp (for GGUF convert); "" = autodetect
+
+# --- Self-improvement loop tuning ---
+# improve_max_rounds: hard cap when running with --continue (continuous mode)
+improve_max_rounds = 100
+# improve_round_sleep: seconds to wait between improvement rounds (cooldown)
+improve_round_sleep = 10
+# improve_consecutive_stagnation: exit after N rounds with zero improvements
+improve_consecutive_stagnation = 3
+# improve_round_budget_tokens: token budget for one improvement round
+improve_round_budget_tokens = 1000000
+# improve_round_budget_seconds: wall-clock budget for one improvement round (seconds)
+improve_round_budget_seconds = 600
+# improve_train_interval: run self-training every N rounds (0 = every round)
+improve_train_interval = 5

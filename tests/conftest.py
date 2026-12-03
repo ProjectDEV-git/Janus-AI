@@ -9,7 +9,10 @@ from janus.config import Settings
 
 
 class FakeLLM:
-    """Stands in for janus.llm.LLM. Returns scripted JSON dicts in order."""
+    """Stands in for janus.llm.LLM. Returns scripted JSON dicts in order.
+
+    A script item that is an Exception is raised instead, simulating a model that
+    emitted unparseable output or an endpoint that failed."""
 
     def __init__(self, script: list[dict]):
         self._script = list(script)
@@ -22,7 +25,10 @@ class FakeLLM:
         self.seen.append([dict(m) for m in messages])
         self.tokens_used += 10
         if self._script:
-            return self._script.pop(0)
+            item = self._script.pop(0)
+            if isinstance(item, BaseException):
+                raise item
+            return item
         # Default: keep taking a harmless action so loops hit budget, not StopIteration.
         return {"thought": "idle", "action": {"tool": "list_dir", "args": {"path": "."}}}
 

@@ -7,7 +7,7 @@ change or calls `revert`.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
 
@@ -32,6 +32,31 @@ class ImproveContext:
     def say(self, msg: str) -> None:
         if self.console is not None:
             self.console.print(msg)
+
+
+@dataclass
+class RoundStats:
+    """Tracks statistics across improvement rounds."""
+    round_number: int = 0
+    consecutive_stagnation: int = 0
+    total_improvements: int = 0
+    strategies_improved: dict[str, int] = field(default_factory=dict)
+    total_round_tokens: int = 0
+    total_round_seconds: float = 0.0
+
+    def record_improvement(self, strategy_name: str) -> None:
+        self.consecutive_stagnation = 0
+        self.total_improvements += 1
+        self.strategies_improved[strategy_name] = (
+            self.strategies_improved.get(strategy_name, 0) + 1
+        )
+
+    def record_stagnation(self) -> None:
+        self.consecutive_stagnation += 1
+
+    def reset_per_round(self) -> None:
+        """Reset per-round counters for a new round."""
+        self.strategies_improved = {}
 
 
 def approve_self_edit(gate, kind: str, args: dict) -> tuple[bool, str]:
