@@ -54,6 +54,9 @@ base_model_id = "google/gemma-3n-E2B"
 model_prefix = "janus"          # produced Ollama tags: janus:v1, janus:v2, ...
 gguf_quant = "Q4_K_M"           # quantization for the produced GGUF
 train_min_examples = 20         # refuse to train on fewer winning transcripts than this
+# Runs that claimed success but failed their benchmark check are never trained on.
+# true = also skip runs no check ever verified (e.g. plain `janus task` runs).
+train_verified_only = false
 train_epochs = 1
 train_lr = 2e-4
 train_batch_size = 1

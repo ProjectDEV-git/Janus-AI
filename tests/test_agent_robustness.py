@@ -264,3 +264,17 @@ def test_running_out_of_budget_is_not_a_false_finish(settings, monkeypatch):
     settings.max_iterations = 2
     score, _ = _run_scripted(settings, monkeypatch, "fix_bug", [])
     assert score.status == "budget" and not score.success and not score.false_finish
+
+
+def test_benchmark_records_the_check_result_on_the_run(settings, monkeypatch):
+    # Training reads this to keep false finishes out of the dataset.
+    from janus.train.dataset import build_dataset
+    score, _ = _run_scripted(settings, monkeypatch, "fix_bug", [
+        {"thought": "looks fine", "finish": {"done": True, "evidence": "I fixed it"}}])
+    assert score.false_finish
+    mem = Memory(settings.db_path)
+    run_id = mem.recent_runs(limit=1)[0]["id"]
+    assert mem.verification(run_id) is False
+    stats = build_dataset(mem, settings)
+    assert stats.examples == 0 and stats.refuted_skipped == 1
+    mem.close()

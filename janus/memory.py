@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS events (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     run_id   INTEGER NOT NULL,
     ts       REAL NOT NULL,
-    kind     TEXT NOT NULL,          -- thought | action | observation | decision | note
+    kind     TEXT NOT NULL,          -- thought | action | observation | decision | note | verification
     payload  TEXT NOT NULL,          -- JSON
     FOREIGN KEY (run_id) REFERENCES runs(id)
 );
@@ -90,6 +90,17 @@ class Memory:
         return self._conn.execute(
             "SELECT * FROM events WHERE run_id=? ORDER BY id", (run_id,)
         ).fetchall()
+
+    def record_verification(self, run_id: int, passed: bool, check: str = "") -> None:
+        """Record an independent check of a run's outcome (e.g. a benchmark check)."""
+        self.log_event(run_id, "verification", {"passed": bool(passed), "check": check})
+
+    def verification(self, run_id: int) -> bool | None:
+        """The latest recorded check result for a run, or None if it was never checked."""
+        row = self._conn.execute(
+            "SELECT payload FROM events WHERE run_id=? AND kind='verification' "
+            "ORDER BY id DESC LIMIT 1", (run_id,)).fetchone()
+        return None if row is None else bool(json.loads(row["payload"]).get("passed"))
 
     # --- lessons (semantic memory) ---
     def add_lesson(self, text: str, tags: str = "") -> None:
