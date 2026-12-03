@@ -1,6 +1,10 @@
 """Mine the audit log into a supervised fine-tuning dataset.
 
-Each successful (status='finished') run is reconstructed into a chat trajectory:
+Each successful run is reconstructed into a chat trajectory. "Successful" means
+status='finished' AND not refuted: a run the agent declared done but whose
+benchmark check failed is a false finish, and training on it would teach the
+model to claim unearned success. With settings.train_verified_only, runs that
+were never independently checked are skipped as well. Each run becomes:
 system prompt + goal, then the agent's emitted JSON actions as assistant turns
 interleaved with observations as user turns. Training on these assistant turns
 is behavioral self-distillation: Janus learns to reproduce what worked.
@@ -22,6 +26,8 @@ class DatasetStats:
     examples: int
     runs_used: int
     assistant_turns: int
+    refuted_skipped: int = 0      # finished, but its check failed (false finish)
+    unverified_skipped: int = 0   # finished, never checked (only with train_verified_only)
 
 
 def _system_prompt() -> str:
@@ -77,9 +83,18 @@ def build_dataset(memory: Memory, settings, *, limit_runs: int = 500) -> Dataset
     examples = 0
     runs_used = 0
     assistant_turns = 0
+    refuted = unverified = 0
+    verified_only = bool(getattr(settings, "train_verified_only", False))
     with out_path.open("w") as fh:
         for r in runs:
             if r["status"] != "finished":
+                continue
+            verdict = memory.verification(r["id"])
+            if verdict is False:
+                refuted += 1
+                continue
+            if verdict is None and verified_only:
+                unverified += 1
                 continue
             traj = _reconstruct(memory.events_for(r["id"]))
             if not traj:
@@ -94,4 +109,4 @@ def build_dataset(memory: Memory, settings, *, limit_runs: int = 500) -> Dataset
             runs_used += 1
             assistant_turns += sum(1 for m in traj if m["role"] == "assistant")
 
-    return DatasetStats(out_path, examples, runs_used, assistant_turns)
+    return DatasetStats(out_path, examples, runs_used, assistant_turns, refuted, unverified)

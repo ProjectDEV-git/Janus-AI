@@ -44,7 +44,8 @@ def run_training_cycle(settings, memory, *, adopt: bool = False, console=None) -
     # 1. Mine the dataset from winning runs.
     stats = build_dataset(memory, settings)
     say(f"[cyan]dataset[/]: {stats.examples} examples from {stats.runs_used} runs "
-        f"({stats.assistant_turns} assistant turns) -> {stats.path}")
+        f"({stats.assistant_turns} assistant turns; skipped {stats.refuted_skipped} "
+        f"false finish(es), {stats.unverified_skipped} unverified) -> {stats.path}")
     if stats.examples < settings.train_min_examples:
         return TrainOutcome(
             "skipped",

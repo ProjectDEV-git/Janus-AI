@@ -239,6 +239,8 @@ def _run_task(task: dict, s: Settings, console=None) -> TaskScore:
         out = agent.run(task["goal"])
         elapsed = time.monotonic() - start
         success = _check(task["check"], ts, task)
+        # Lets training tell a verified win from a claimed one (see train/dataset.py).
+        mem.record_verification(out.run_id, success, check=f"bench:{task['id']}")
     finally:
         mem.close()
         shutil.rmtree(ws, ignore_errors=True)

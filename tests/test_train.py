@@ -46,6 +46,43 @@ def test_dataset_excludes_unfinished(settings):
     mem.close()
 
 
+def test_dataset_excludes_false_finishes(settings):
+    # The agent declared these done, but the benchmark check failed: training on
+    # them would teach the model to claim success it has not earned.
+    mem = Memory(settings.db_path)
+    good = _seed_finished_run(mem, "verified win")
+    mem.record_verification(good, True, "bench:a")
+    bad = _seed_finished_run(mem, "false finish")
+    mem.record_verification(bad, False, "bench:b")
+    _seed_finished_run(mem, "plain task, never checked")
+    stats = build_dataset(mem, settings)
+    goals = [json.loads(l)["messages"][1]["content"] for l in stats.path.read_text().splitlines()]
+    assert stats.examples == 2 and stats.refuted_skipped == 1
+    assert not any("false finish" in g for g in goals)
+    mem.close()
+
+
+def test_dataset_verified_only(settings):
+    settings.train_verified_only = True
+    mem = Memory(settings.db_path)
+    good = _seed_finished_run(mem, "verified win")
+    mem.record_verification(good, True)
+    _seed_finished_run(mem, "never checked")
+    stats = build_dataset(mem, settings)
+    assert stats.examples == 1 and stats.unverified_skipped == 1
+    mem.close()
+
+
+def test_latest_verification_wins(settings):
+    mem = Memory(settings.db_path)
+    rid = _seed_finished_run(mem)
+    assert mem.verification(rid) is None
+    mem.record_verification(rid, False)
+    mem.record_verification(rid, True)
+    assert mem.verification(rid) is True
+    mem.close()
+
+
 def test_registry_lineage(settings):
     reg = ModelRegistry(settings.db_path)
     assert reg.next_version() == 1

@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     model_prefix: str = "janus"                   # produced Ollama tags: janus:v1, v2, ...
     gguf_quant: str = "Q4_K_M"                     # quant for the produced GGUF
     train_min_examples: int = 20                  # refuse to train below this
+    # Train only on runs an independent check confirmed (benchmark runs). Runs whose
+    # check failed are always excluded; this also drops never-checked runs.
+    train_verified_only: bool = False
     train_epochs: int = 1
     train_lr: float = 2e-4
     train_batch_size: int = 1

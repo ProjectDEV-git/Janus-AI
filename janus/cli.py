@@ -222,7 +222,9 @@ def dataset():
     mem.close()
     console.print(Panel(
         f"examples: [bold]{stats.examples}[/] (from {stats.runs_used} runs, "
-        f"{stats.assistant_turns} assistant turns)\npath: {stats.path}\n\n"
+        f"{stats.assistant_turns} assistant turns)\n"
+        f"skipped: {stats.refuted_skipped} false finish(es), "
+        f"{stats.unverified_skipped} unverified\npath: {stats.path}\n\n"
         f"Upload this file to the Colab notebook (notebooks/janus_train_colab.ipynb) "
         f"to train without a local GPU.",
         title="dataset", border_style="cyan"))
