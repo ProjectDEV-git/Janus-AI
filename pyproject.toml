@@ -45,3 +45,6 @@ packages = ["janus"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "live: runs against the real configured model (needs JANUS_LIVE_TESTS=1)",
+]

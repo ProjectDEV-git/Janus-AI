@@ -108,7 +108,9 @@ class Agent:
         return SYSTEM_PROMPT.format(catalog=self.reg.catalog())
 
     def _seed_messages(self, goal: str) -> list[dict]:
-        lessons = self.mem.recall_lessons(goal)
+        # Lessons that mention this goal first, then the most recent general ones
+        # (self-improvement writes general lessons, which never contain the goal text).
+        lessons = list(dict.fromkeys(self.mem.recall_lessons(goal) + self.mem.recall_lessons()))[:8]
         lesson_block = ""
         if lessons:
             lesson_block = "\n\nLessons from past runs:\n" + "\n".join(f"- {x}" for x in lessons)
@@ -156,6 +158,11 @@ class Agent:
                     return self._end(run_id, "finished", i, evidence)
 
                 action = step.get("action") or {}
+                if not isinstance(action, dict):
+                    self._observe(run_id, messages, i, False,
+                                  f"'action' must be an object like "
+                                  f'{{"tool": "<name>", "args": {{...}}}}, got {action!r}.')
+                    continue
                 tool_name = str(action.get("tool", ""))
                 args = action.get("args") or {}
                 self.report.on_action(i, tool_name, args)
